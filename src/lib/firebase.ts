@@ -30,10 +30,15 @@ if (isFirebaseConfigured) {
   app = initializeApp(config)
   auth = getAuth(app)
   // Keeps a copy in the browser so the app opens instantly and works offline; syncs when back online.
-  firestore = initializeFirestore(app, {
-    ignoreUndefinedProperties: true,
-    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-  })
+  // The shared CodeSolve project gives this app its own named database (VITE_FIREBASE_DATABASE_ID).
+  firestore = initializeFirestore(
+    app,
+    {
+      ignoreUndefinedProperties: true,
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    },
+    env.VITE_FIREBASE_DATABASE_ID || '(default)',
+  )
   if (env.VITE_FIREBASE_USE_EMULATORS === 'true') {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
     connectFirestoreEmulator(firestore, '127.0.0.1', 8080)

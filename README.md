@@ -29,17 +29,20 @@ npm run build    # static site in dist/, can be hosted free (GitHub Pages, Netli
 
 The app runs without Firebase: no sign-in, and data stays in the browser. Add the Firebase config to turn on sign-in.
 
-1. In the [Firebase console](https://console.firebase.google.com), create a project (the free Spark plan is enough).
-2. **Authentication → Sign-in method**: enable **Email/Password** and **Google**.
-3. **Firestore Database → Create database**: choose production mode and the `africa-south1` (Johannesburg) region.
-4. **Project settings → General → Your apps → Web app**: register a web app and copy its config into `.env.local` (start from `.env.example`).
-5. Put your project ID in `.firebaserc`, then deploy:
+The live app is the **`codesolve-budget`** site in the shared **`codesolve`** Firebase project: https://codesolve-budget.web.app. That project also runs other CodeSolve apps, so this app keeps its data in its own named Firestore database, **`co-fi-budgeting-db`**.
+
+**Set up a machine to run or deploy it**
+
+1. Copy `.env.example` to `.env.local` and fill it in from **Firebase console → `codesolve` project → Project settings → General → Your apps → Web app**. Set `VITE_FIREBASE_DATABASE_ID=co-fi-budgeting-db`.
+2. Deploy the website:
 
 ```sh
 npx firebase-tools login
-npx firebase-tools deploy
+npx firebase-tools deploy --only hosting
 ```
 
-That command builds the app, then publishes the site and the Firestore security rules (`firestore.rules`). After the first deploy, open **Authentication → Settings → Authorised domains** and check that your hosting domain is listed.
+`firebase.json` targets the `codesolve-budget` site and deploys **only the website**. It deliberately leaves out Firestore, so a deploy can never replace the security rules of the other apps in the `codesolve` project.
 
-Security rules: each person can read only their own profile. Each household's data can be read only by its members.
+**Database security rules**
+
+The rules this app needs are in `firestore.rules`: each person can read only their own profile, and each household's data can be read only by its members. A project owner applies them to the `co-fi-budgeting-db` database by hand, in **Firestore → co-fi-budgeting-db → Rules**. They are not deployed from this repo.
